@@ -288,9 +288,9 @@ docker build -t todo-app-server .
 ```
 
 Run the container:
-
+make sure you have created .env file as above.
 ```
-docker run -p 5000:5000 todo-app-server
+docker run -p 5000:5000 --env-file .env todo-app-server
 ```
 
 
