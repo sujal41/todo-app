@@ -30,16 +30,28 @@ exports.getTodos = async (req, res, next) => {
 };
 
 
-exports.updateTodoStatus = async (req, res, next) => {
+exports.updateTodoTaskInfo = async (req, res, next) => {
     try {
         const { id } = req.params;
-        const { status } = req.body;
-        if (!['pending','completed'].includes(status)) return res.status(400).json({ message: 'Invalid status' });
+        const { title, description, status } = req.body;
+        if(status)
+            if (!['pending','completed'].includes(status)) return res.status(400).json({ message: 'Invalid status' });
+        if(title === "" || description === "" || status === ""){
+            return res.status(400).json({ message: "Invalid Task Info to update !" })
+        }
 
+        let newToDo =  {}
+        if(title !== "") newToDo.title = title
+        if(description !== "") newToDo.description = description
+        if(status !== "") newToDo.status = status
 
-        const todo = await Todo.findOneAndUpdate({ _id: id, user: req.user._id }, { status }, { new: true });
+        const todo = await Todo.findOneAndUpdate(
+            { _id: id, user: req.user._id },  // find
+            newToDo,  // update
+            { new: true }
+        );
         if (!todo) return res.status(404).json({ message: 'Todo not found' });
-        res.json(todo);
+        res.status(201).json(todo);
     } catch (err) {
         next(err);
     }
